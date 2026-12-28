@@ -1,0 +1,28 @@
+[
+  {
+    "titulo": "Analista de Suporte Júnior",
+    "empresa": "Nuvem Exemplo",
+    "link": "https://nuvem-exemplo.gupy.io/jobs/1001",
+    "local": "Campinas, SP",
+    "modalidade": "hibrido",
+    "contrato": "clt",
+    "salario_max": 3800,
+    "requisitos": ["Windows", "Linux", "Active Directory"],
+    "desejaveis": ["Python"],
+    "contato_email": "vagas@nuvem.exemplo.com",
+    "empresa_tem_site": true
+  },
+  {
+    "titulo": "Analista SAP Sênior",
+    "empresa": "Indústria Exemplo",
+    "link": "https://industria-exemplo.gupy.io/jobs/2002",
+    "local": "Manaus, AM",
+    "modalidade": "presencial",
+    "requisitos": ["SAP", "ABAP"]
+  },
+  {
+    "titulo": "Auxiliar Home Office",
+    "link": "https://bit.ly/vaga-exemplo",
+    "descricao": "Ganhe R$ 300 por dia sem experiência. Para garantir a vaga, pague a taxa de cadastro via Pix. Contato somente pelo WhatsApp."
+  }
+]

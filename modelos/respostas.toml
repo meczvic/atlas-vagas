@@ -1,0 +1,47 @@
+# Seu banco de respostas. Escreva em `texto` com as suas palavras e fatos reais.
+# Você pode usar {empresa}, {cargo} e {nome}. Resposta vazia não é usada.
+
+[[respostas]]
+pergunta = "Por que você quer trabalhar aqui?"
+variacoes = ["Por que tem interesse nesta empresa?", "O que te motivou a se candidatar?", "Qual sua motivação para esta vaga?"]
+texto = ""
+
+[[respostas]]
+pergunta = "Fale sobre você"
+variacoes = ["Conte um pouco sobre você", "Faça um resumo profissional", "Apresente-se"]
+texto = ""
+
+[[respostas]]
+pergunta = "Por que saiu do último emprego?"
+variacoes = ["Qual o motivo da saída da última empresa?", "Por que quer mudar de emprego?"]
+texto = ""
+
+[[respostas]]
+pergunta = "Conte um desafio que você resolveu"
+variacoes = ["Descreva um problema difícil que resolveu", "Qual foi seu maior desafio profissional?"]
+texto = ""
+
+[[respostas]]
+pergunta = "Onde você se vê em cinco anos?"
+variacoes = ["Quais são seus objetivos de carreira?", "Quais são seus planos profissionais?"]
+texto = ""
+
+[[respostas]]
+pergunta = "Quais são seus pontos fortes?"
+variacoes = ["Quais são suas principais qualidades?"]
+texto = ""
+
+[[respostas]]
+pergunta = "Qual ponto você precisa melhorar?"
+variacoes = ["Quais são seus pontos fracos?", "Qual seu maior defeito?"]
+texto = ""
+
+[[respostas]]
+pergunta = "Qual sua disponibilidade para começar?"
+variacoes = ["Quando pode iniciar?", "Tem disponibilidade imediata?"]
+texto = ""
+
+[[respostas]]
+pergunta = "Por que devemos contratar você?"
+variacoes = ["O que você pode agregar à empresa?", "Por que você é a pessoa certa para a vaga?"]
+texto = ""

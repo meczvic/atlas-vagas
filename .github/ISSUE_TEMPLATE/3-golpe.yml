@@ -1,0 +1,23 @@
+name: Golpe que passou ou alerta errado
+description: Ajude o alerta a errar menos
+labels: [golpe]
+body:
+  - type: markdown
+    attributes:
+      value: "**Não cole dados pessoais**: nada de currículo, telefone, e-mail ou print com nome."
+  - type: textarea
+    id: texto
+    attributes:
+      label: Trecho do anúncio
+      description: Troque nomes, telefones e e-mails por exemplos.
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que houve?
+      options:
+        - Era golpe e não avisou
+        - Era vaga séria e avisou
+    validations:
+      required: true

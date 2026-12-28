@@ -1,0 +1,38 @@
+[project]
+name = "atlas-vagas"
+version = "0.1.0"
+description = "Agente de vagas que roda na sua máquina: avalia, prepara e só envia com a sua aprovação."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3", "ruff>=0.7", "mypy>=1.13"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["atlas_vagas*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603"]
+"atlas.py" = ["E402"]
+"atlas_vagas/painel.py" = ["E501"]  # CSS
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["atlas_vagas", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

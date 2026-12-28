@@ -1,0 +1,12 @@
+{
+  "name": "atlas-vagas",
+  "description": "Atlas Vagas: agente de vagas que roda na sua máquina.",
+  "owner": { "name": "meczvic" },
+  "plugins": [
+    {
+      "name": "atlas-vagas",
+      "source": "./",
+      "description": "Busca vagas, dá nota, identifica golpes e prepara a candidatura. Só envia com a sua aprovação."
+    }
+  ]
+}

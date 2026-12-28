@@ -1,0 +1,18 @@
+name: Site novo ou regra que mudou
+description: Peça um site ou avise que os termos mudaram
+labels: [site]
+body:
+  - type: markdown
+    attributes:
+      value: "**Não cole dados pessoais**: nada de currículo, telefone, e-mail ou print com nome."
+  - type: input
+    id: endereco
+    attributes:
+      label: Endereço do site
+    validations:
+      required: true
+  - type: textarea
+    id: termos
+    attributes:
+      label: O que os termos dizem sobre automação?
+      description: Cole o link e o trecho, se souber.

@@ -1,0 +1,32 @@
+# Pessoa fictícia, para você testar sem preencher nada.
+versao = 1
+
+[pessoa]
+nome = "Ana Exemplo"
+email = "ana@exemplo.com"
+cidade = "Campinas, SP"
+
+[busca]
+cargos = ["Analista de Suporte", "Técnico de TI"]
+modalidades = ["remoto", "hibrido"]
+senioridades = ["junior", "pleno"]
+contratos = ["clt"]
+
+[habilidades]
+tenho = ["Windows", "Linux", "SQL", "Active Directory", "Atendimento ao cliente"]
+aprendendo = ["Python"]
+nao_tenho = ["SAP"]
+
+[pretensao]
+minimo = 3000
+
+[[curriculos]]
+nome = "suporte"
+arquivo = "suporte.pdf"
+palavras = ["suporte", "help desk", "atendimento"]
+padrao = true
+
+[[curriculos]]
+nome = "dev"
+arquivo = "dev.pdf"
+palavras = ["desenvolvedor", "python", "programação"]

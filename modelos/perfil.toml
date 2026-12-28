@@ -1,0 +1,59 @@
+# Seu perfil no Atlas Vagas. Este arquivo fica só na sua máquina.
+# Preencha entre as aspas. Listas usam vírgula: ["Python", "SQL"].
+# CPF, RG, senha e dados bancários NÃO entram aqui: você digita direto no site.
+versao = 1
+
+[pessoa]
+nome = ""
+email = ""
+telefone = ""
+cidade = ""            # exemplo: "Campinas, SP"
+
+[busca]
+cargos = []            # exemplo: ["Analista de Suporte", "Técnico de TI"]
+modalidades = []       # "remoto", "hibrido", "presencial"
+senioridades = []      # "estagio", "junior", "pleno", "senior", "especialista"
+contratos = []         # "clt", "pj", "estagio", "temporario", "freelance"; vazio aceita todos
+cidades = []           # outras cidades onde você trabalharia
+sites = []             # vazio usa todos; veja os nomes com o comando `sites`
+
+[habilidades]
+tenho = []             # o que você usa ou já usou de verdade
+aprendendo = []        # conta metade na nota
+nao_tenho = []         # o agente nunca vai dizer que você sabe
+
+[pretensao]            # por mês, só o número: 3500
+minimo = 0
+clt = 0
+pj = 0
+
+[nota]
+corte = 7.0            # de 0 a 10; abaixo disso a vaga não entra na sua fila
+
+[nota.pesos]           # quanto cada coisa importa para você; 0 desliga
+habilidades = 30
+cargo = 20
+modalidade = 15
+senioridade = 15
+cidade = 10
+salario = 10
+
+[filtros]
+palavras_bloqueadas = []             # no título; exemplo: ["vendas externas"]
+empresas_bloqueadas = []
+descartar_fora_da_modalidade = false # true tira a vaga em vez de só baixar a nota
+descartar_abaixo_do_piso = false
+
+[envio]
+limite_por_dia = 10
+
+[followup]
+dias = 7
+
+# Um bloco por versão do currículo. O arquivo fica na pasta `curriculos`.
+# `palavras` são termos que, se aparecem na vaga, indicam este currículo.
+[[curriculos]]
+nome = ""              # exemplo: "suporte"
+arquivo = ""           # exemplo: "curriculo-suporte.pdf"
+palavras = []          # exemplo: ["suporte", "help desk", "atendimento"]
+padrao = true

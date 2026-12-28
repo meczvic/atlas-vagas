@@ -1,0 +1,23 @@
+name: Algo deu errado
+description: O agente ou um comando não fez o que devia
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Não cole dados pessoais**: nada de currículo, telefone, e-mail ou print com nome."
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu, e o que você esperava?
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Em que site?
+      placeholder: Gupy, Catho... ou "nenhum"
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema e versão do Python
+      placeholder: Windows 11, Python 3.13

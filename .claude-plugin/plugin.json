@@ -1,0 +1,10 @@
+{
+  "name": "atlas-vagas",
+  "version": "0.1.0",
+  "description": "Agente de vagas que roda na sua máquina: busca, dá nota, identifica golpes, prepara a candidatura e só envia com a sua aprovação.",
+  "author": { "name": "meczvic" },
+  "homepage": "https://github.com/meczvic/atlas-vagas",
+  "repository": "https://github.com/meczvic/atlas-vagas",
+  "license": "MIT",
+  "keywords": ["vagas", "emprego", "candidatura", "curriculo", "brasil"]
+}

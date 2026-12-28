@@ -1,0 +1,16 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Dados pessoais nunca entram aqui
+.privado.txt
+meu-atlas/
+/perfil.toml
+/respostas.toml
+planilha.csv
+painel.html
