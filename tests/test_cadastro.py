@@ -260,6 +260,38 @@ def test_o_que_falta_vira_pendencia_e_nao_invencao(guardado):
     assert saida["pendencias"] == ["Data de emissão do RG", "Contato de emergência"]
 
 
+def valores(atlas, *rotulos):
+    saida = pedir(atlas, [{"rotulo": r} for r in rotulos])[1]
+    return [c["valor"] or c["situacao"] for c in saida["campos"]]
+
+
+def test_nome_separado_nao_recebe_o_nome_inteiro(guardado):
+    assert valores(guardado, "Nome", "Sobrenome") == ["falta", "falta"]
+    c = cofre.Cofre(guardado.pasta / cofre.ARQUIVO)
+    c.guardar("primeiro_nome", "Ana")
+    c.guardar("sobrenome", "Exemplo")
+    assert valores(guardado, "Nome", "Sobrenome") == ["Ana", "Exemplo"]
+    assert valores(guardado, "Nome") == ["Ana Exemplo"]
+    assert valores(guardado, "Primeiro nome") == ["Ana"]
+
+
+def test_ddd_separado(guardado):
+    perfil = guardado.pasta / "perfil.toml"
+    texto = perfil.read_text("utf-8").replace("[busca]", 'telefone = "11900000000"\n[busca]')
+    perfil.write_text(texto, encoding="utf-8")
+    assert valores(guardado, "DDD", "Celular") == ["11", "90000-0000"]
+    assert valores(guardado, "Celular") == ["(11) 90000-0000"]
+
+
+def test_endereco_em_um_campo_ou_em_varios(guardado):
+    completo = f"Rua Inventada, 10, Centro, Campinas, SP, CEP {CEP[:5]}-{CEP[5:]}"
+    assert valores(guardado, "Endereço completo") == [completo]
+    assert valores(guardado, "Endereço") == ["Rua Inventada, 10"]
+    assert valores(guardado, "Endereço", "Número") == ["Rua Inventada", "10"]
+    cofre.Cofre(guardado.pasta / cofre.ARQUIVO).apagar("numero")
+    assert valores(guardado, "Endereço completo", "Rua") == ["falta", "Rua Inventada"]
+
+
 def test_numero_sozinho_so_vale_junto_do_endereco(guardado):
     assert pedir(guardado, [{"rotulo": "Número"}])[1]["campos"][0]["situacao"] == "desconhecido"
 

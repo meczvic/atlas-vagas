@@ -18,6 +18,8 @@ from atlas_vagas.texto import normalizar
 DOCUMENTOS = ("cpf", "rg")
 CAMPOS = {
     "nome": "Nome completo",
+    "primeiro_nome": "Primeiro nome, como nos documentos",
+    "sobrenome": "Sobrenome completo",
     "email": "E-mail",
     "telefone": "Telefone com DDD",
     "nascimento": "Data de nascimento (dd/mm/aaaa)",
@@ -38,12 +40,19 @@ CAMPOS = {
 }
 DO_PERFIL = ("nome", "email", "telefone", "cidade", "estado")  # moram em perfil.toml, não no cofre
 
+# Montados com os campos guardados. Primeiro nome não entra: "Ana Clara" seria adivinhação.
+DERIVADOS = ("ddd", "telefone_sem_ddd", "rua_e_numero", "endereco_completo")
+
 _DATAS = ("nascimento", "data_emissao")
 _UFS = frozenset(
     "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()
 )
 _NOMES = {
     "nome": ("nome", "nome completo", "nome e sobrenome"),
+    "primeiro_nome": ("primeiro nome",),
+    "sobrenome": ("sobrenome", "ultimo nome", "sobrenome completo"),
+    "ddd": ("ddd", "codigo de area"),
+    "endereco_completo": ("endereco completo", "endereco residencial completo"),
     "email": ("email", "e-mail", "endereco de email", "email pessoal", "email para contato"),
     "telefone": (
         "telefone", "celular", "telefone celular", "numero de telefone", "numero de celular",
@@ -206,7 +215,7 @@ def formatar(
     """Escreve como o formulário pede. None quando o valor não cabe: melhor vazio que cortado."""
     if campo in _DATAS:
         return _formatar_data(valor, mascara, tipo)
-    if campo not in ("cpf", "rg", "cep", "telefone"):
+    if campo not in ("cpf", "rg", "cep", "telefone", "telefone_sem_ddd"):
         return valor if not tamanho or len(valor) <= tamanho else None
 
     puro = re.sub(r"[^0-9A-Za-z]", "", valor)
@@ -221,6 +230,7 @@ def formatar(
         "cpf": f"{puro[:3]}.{puro[3:6]}.{puro[6:9]}-{puro[9:]}",
         "cep": f"{puro[:5]}-{puro[5:]}",
         "telefone": f"({puro[:2]}) {puro[2:-4]}-{puro[-4:]}",
+        "telefone_sem_ddd": f"{puro[:-4]}-{puro[-4:]}",
         "rg": valor,
     }[campo]
     if tipo == "number" or (tamanho and len(bonito) > tamanho):
@@ -302,6 +312,7 @@ def preencher(pedidos: Any, ler: Callable[[str], str], guardados: Mapping[str, o
             Rotulo("cadastro", "numero") if _numero_solto(p["rotulo"]) else r
             for p, r in zip(campos, rotulos, strict=True)
         ]
+    rotulos = _pelo_conjunto(rotulos)
     proibidos = [p["rotulo"] for p, r in zip(campos, rotulos, strict=True) if r.tipo == "proibido"]
     saida = []
     for pedido, rotulo in zip(campos, rotulos, strict=True):
@@ -319,6 +330,45 @@ def preencher(pedidos: Any, ler: Callable[[str], str], guardados: Mapping[str, o
             if p.get("obrigatorio") and x["situacao"] not in resolvidos
         ],
     }
+
+
+def _pelo_conjunto(rotulos: list[Rotulo]) -> list[Rotulo]:
+    """O mesmo rótulo muda de sentido pelo que está ao lado: "Nome" junto de "Sobrenome"."""
+    juntos = {r.campo for r in rotulos}
+    troca = {}
+    if "sobrenome" in juntos:
+        troca["nome"] = "primeiro_nome"
+    if "ddd" in juntos:
+        troca["telefone"] = "telefone_sem_ddd"
+    if "numero" not in juntos:
+        troca["endereco"] = "rua_e_numero"
+    return [Rotulo(r.tipo, troca.get(r.campo, r.campo)) for r in rotulos]
+
+
+def _montar(campo: str, ler: Callable[[str], str], guardados: Mapping[str, object]) -> str:
+    """Valor de um campo, guardado ou derivado. Vazio quando falta alguma parte essencial."""
+
+    def tem(*partes: str) -> bool:
+        return all(p in guardados for p in partes)
+
+    if campo in ("ddd", "telefone_sem_ddd"):
+        if not tem("telefone"):
+            return ""
+        telefone = ler("telefone")
+        return telefone[:2] if campo == "ddd" else telefone[2:]
+    if campo in ("rua_e_numero", "endereco_completo"):
+        partes = ["endereco", "numero", "complemento"]
+        essenciais = ["endereco"]
+        if campo == "endereco_completo":
+            partes += ["bairro", "cidade", "estado"]
+            essenciais += ["numero", "bairro", "cidade", "estado", "cep"]
+        if not tem(*essenciais):
+            return ""
+        texto = ", ".join(ler(p) for p in partes if tem(p))
+        if campo == "endereco_completo":
+            texto += f", CEP {formatar('cep', ler('cep'))}"
+        return texto
+    return ler(campo) if tem(campo) else ""
 
 
 def _situacao(
@@ -340,11 +390,12 @@ def _situacao(
         return {"situacao": "desconhecido", "orientacao": "Não é campo de cadastro conhecido."}
     if parar:
         return {"situacao": "retido", "orientacao": "Nada é entregue enquanto a página for assim."}
-    if rotulo.campo not in guardados:
+    guardado = _montar(rotulo.campo, ler, guardados)
+    if not guardado:
         return {"situacao": "falta", "orientacao": "Não está no cadastro. Não deduza."}
     valor = formatar(
         rotulo.campo,
-        ler(rotulo.campo),
+        guardado,
         mascara=str(pedido.get("mascara") or ""),
         tamanho=int(pedido.get("tamanho") or 0),
         tipo=str(pedido.get("tipo") or ""),
