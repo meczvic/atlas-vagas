@@ -12,11 +12,17 @@ MINIMO = 0.55
 
 _PESSOAL = re.compile(
     r"\b(deficiencia|pcd|raca|cor ou raca|etnia|genero|orientacao sexual|sexualidade|religiao"
-    r"|antecedentes|gravid\w+|filhos|estado civil|doenca|saude|laudo|cid|sindicato|partido)\b"
+    r"|antecedentes|gravid\w+|filhos|estado civil|doenca|saude|laudo|cid|sindicato|partido"
+    r"|parentes?|parentesco|familiar(es)?|conflitos? de interesses?)\b"
 )
 _DOCUMENTO = re.compile(
-    r"\b(cpf|rg|cnh|pis|ctps|passaporte|titulo de eleitor|dados bancarios|conta bancaria|senha)\b"
+    r"\b(cpf|rg|cnh|pis|ctps|passaporte|titulo de eleitor|dados bancarios|conta bancaria|senha"
+    r"|orgao emissor|filiacao|nome (completo )?d[ao] (sua |seu )?(mae|pai))\b"
 )
+_PRETENSAO = re.compile(
+    r"\b(pretens\w+|pretenc\w+|expectativas?)\b.{0,20}\b(salar\w+|remunerac\w+|bolsa)\b"
+)
+_SALARIO_ANTERIOR = re.compile(r"\b(atual|atuais|ultim[ao]s?|anterior(es)?)\b")
 
 
 class BancoInvalido(ValueError):
@@ -60,7 +66,15 @@ def carregar(caminho: Path) -> list[Resposta]:
     ]
 
 
-def buscar(pergunta: str, banco: list[Resposta], valores: dict[str, str]) -> Achado:
+def buscar(
+    pergunta: str,
+    banco: list[Resposta],
+    valores: dict[str, str],
+    *,
+    pretensao: float = 0,
+    contrato: str = "",
+) -> Achado:
+    """`pretensao` vem do perfil e só é usada se a pessoa não escreveu a própria resposta."""
     normal = normalizar(pergunta)
     if _DOCUMENTO.search(normal):
         orientacao = "A pessoa digita este campo. Não preencha nem guarde."
@@ -75,6 +89,9 @@ def buscar(pergunta: str, banco: list[Resposta], valores: dict[str, str]) -> Ach
 
     if _PESSOAL.search(normal) and semelhanca < 0.99:
         return Achado("pessoal", orientacao="Decisão da pessoa: pergunte a ela, sem supor.")
+    escrita = melhor is not None and semelhanca >= MINIMO and melhor.texto
+    if not escrita and pretensao and _pede_pretensao(normal):
+        return _da_pretensao(pretensao, contrato)
     if melhor is None or semelhanca < MINIMO:
         return Achado(
             "sem resposta",
@@ -99,6 +116,23 @@ def buscar(pergunta: str, banco: list[Resposta], valores: dict[str, str]) -> Ach
         round(semelhanca, 2),
         faltam=sorted(set(re.findall(r"\{(\w+)\}", texto))),
         orientacao="Adapte o tom à vaga sem acrescentar fatos.",
+    )
+
+
+def _pede_pretensao(normal: str) -> bool:
+    """Pergunta que junta último salário e pretensão precisa da pessoa: só metade está no perfil."""
+    return bool(_PRETENSAO.search(normal)) and not _SALARIO_ANTERIOR.search(normal)
+
+
+def _da_pretensao(valor: float, contrato: str) -> Achado:
+    reais = f"{valor:,.2f}".translate(str.maketrans(",.", ".,"))
+    orientacao = "Vem de [pretensao] no perfil. Se o anúncio traz faixa menor, avise a pessoa."
+    if not contrato:
+        orientacao += " O contrato não foi informado: confirme se é CLT ou PJ antes de usar."
+    return Achado(
+        "pronta",
+        f"R$ {reais} por mês ({contrato})." if contrato else f"R$ {reais} por mês.",
+        orientacao=orientacao,
     )
 
 

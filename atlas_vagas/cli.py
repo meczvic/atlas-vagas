@@ -207,12 +207,20 @@ class App:
     # --- respostas ----------------------------------------------------------------
 
     def responder(self) -> int:
-        valores = {"nome": self.perfil().nome}
+        p, contrato = self.perfil(), ""
+        valores = {"nome": p.nome}
         if self.args.id:
             linha = self.planilha().achar(self.args.id)
             valores |= {"empresa": linha["empresa"], "cargo": linha["cargo"]}
+            contrato = linha["contrato"]
         banco = respostas.carregar(self.pasta / "respostas.toml")
-        achado = respostas.buscar(self.args.pergunta, banco, valores)
+        achado = respostas.buscar(
+            self.args.pergunta,
+            banco,
+            valores,
+            pretensao=p.piso(vaga.canonico_contrato(contrato)),
+            contrato=contrato,
+        )
         self.dizer(asdict(achado), achado.texto or f"[{achado.tipo}] {achado.orientacao}")
         return 0
 

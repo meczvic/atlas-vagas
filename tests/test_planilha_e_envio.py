@@ -136,3 +136,13 @@ def test_empresas_ocultas_nao_viram_a_mesma_vaga(atlas):
     assert atlas.vaga(empresa="Confidencial", link="https://www.vagas.com.br/vagas/v2/dev")[
         "repetida"
     ]
+
+
+def test_responder_usa_a_pretensao_do_contrato_da_vaga(atlas):
+    perfil = atlas.pasta / "perfil.toml"
+    texto = perfil.read_text("utf-8").replace("minimo = 3000", "minimo = 3000\npj = 5000")
+    perfil.write_text(texto, encoding="utf-8")
+    pj = atlas.vaga(contrato="pj")
+    codigo, saida = atlas("responder", "Qual sua pretensão salarial?", "--id", pj["id"])
+    assert codigo == 0 and saida["texto"] == "R$ 5.000,00 por mês (PJ)."
+    assert atlas("responder", "Pretensão salarial")[1]["texto"] == "R$ 3.000,00 por mês."
