@@ -12,6 +12,7 @@ Ele roda na sua máquina, dentro do [Claude Code](https://code.claude.com/docs/p
 - **Alerta de golpe:** pedido de taxa, CPF logo de cara, e-mail genérico, empresa sem site, link encurtado.
 - **Currículo certo:** escolhe entre as suas versões (suporte, dev, geral) pelo texto da vaga.
 - **Banco de respostas:** usa o que você escreveu e adapta para cada empresa. Não inventa experiência.
+- **Cadastro protegido:** endereço, nascimento e filiação preenchidos sozinhos. CPF e RG você guarda uma vez e só cola.
 - **Planilha** que abre no Excel, com uma linha por vaga.
 - **Follow-up:** depois de uma semana sem resposta, lembra você e sugere uma mensagem curta.
 - **Relatório da semana:** quantas foram enviadas, quantas tiveram resposta e que tipo de vaga dá mais retorno.
@@ -53,7 +54,7 @@ Uma rodada segue sempre esta ordem:
 3. **Você diz quais números aprova.**
 4. Ele preenche uma por vez e só anota como enviada depois que o site confirma.
 
-Senha, CAPTCHA, CPF, testes e vídeos são sempre com você.
+Senha, CAPTCHA, CPF, RG, testes e vídeos são sempre com você.
 
 ## Quem envia em cada site
 
@@ -75,7 +76,27 @@ Falta um site? [Some o seu](CONTRIBUTING.md#somar-um-site): é um arquivo de tex
 - O programa que calcula a nota não acessa a internet. Um teste do projeto garante isso.
 - **O que o Claude lê passa pela Anthropic**, como em qualquer conversa com ele. Isso inclui o seu currículo e o perfil. Veja [como ela trata os dados](https://code.claude.com/docs/pt/data-usage).
 - O que você envia em uma candidatura fica com o site e com a empresa.
-- CPF, RG, senha e dados bancários não entram no perfil.
+- Senha e dados bancários não entram em arquivo nenhum. CPF e RG só no cofre, e o agente não recebe os números.
+
+### Cadastro protegido (Windows)
+
+Guarde seus dados uma vez, no seu terminal. O que você digita não aparece na tela:
+
+```
+python atlas.py cadastro
+```
+
+Eles ficam em `cadastro.cofre`, cifrados pela sua conta do Windows. O arquivo copiado para outro computador não abre. **O cofre não protege contra um programa que rode na sua própria conta.**
+
+Nome, contato, nascimento, endereço e filiação o agente preenche sozinho, só em vaga aprovada, em página https e em site conhecido ou que você marcou como confiável. Para isso, ele lê esses valores, como lê o seu currículo.
+
+CPF e RG você copia e cola. O comando confere o site, pergunta antes e limpa a cópia em 45 segundos:
+
+```
+python atlas.py copiar cpf --pagina "https://empresa.gupy.io/..."
+```
+
+No Linux e no Mac o cofre ainda não existe: use o preenchimento do seu gerenciador de senhas.
 
 ## Testar sem o Claude
 

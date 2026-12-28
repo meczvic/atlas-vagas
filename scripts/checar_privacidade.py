@@ -10,7 +10,10 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-_CPF = re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)|(?<![\d.])\d{11}(?!\d)")
+sys.path.insert(0, str(RAIZ))
+
+from atlas_vagas.cadastro import tem_cpf  # noqa: E402
+
 _TELEFONE = re.compile(r"\(\d{2}\)\s?9?\d{4}-?\d{4}|\+55[\d\s()-]{10,}")
 _CEP = re.compile(r"(?<!\d)\d{5}-\d{3}(?!\d)")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -18,24 +21,13 @@ _EMAIL_FICTICIO = re.compile(
     r"@((.+\.)?(example|exemplo)\.(com|org|com\.br)|users\.noreply\.github\.com)$"
 )
 _BINARIOS = {".png", ".jpg", ".gif", ".webp", ".ico"}
-_PROIBIDOS = {".pdf", ".docx", ".doc", ".csv", ".xlsx"}
-
-
-def cpf_valido(texto: str) -> bool:
-    n = [int(c) for c in texto if c.isdigit()]
-    if len(n) != 11 or len(set(n)) == 1:
-        return False
-    for tamanho in (9, 10):
-        soma = sum(d * (tamanho + 1 - i) for i, d in enumerate(n[:tamanho]))
-        if soma * 10 % 11 % 10 != n[tamanho]:
-            return False
-    return True
+_PROIBIDOS = {".pdf", ".docx", ".doc", ".csv", ".xlsx", ".cofre"}
 
 
 def achar(texto: str, privados: list[str]) -> list[str]:
     """Descreve o tipo do problema sem repetir o dado, para ele não ir parar no log."""
     achados = []
-    if any(cpf_valido(x) for x in _CPF.findall(texto)):
+    if tem_cpf(texto):
         achados.append("CPF válido")
     if any(len(set(re.sub(r"\D", "", x)[-8:])) > 1 for x in _TELEFONE.findall(texto)):
         achados.append("telefone")

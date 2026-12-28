@@ -77,7 +77,7 @@ def buscar(
     """`pretensao` vem do perfil e só é usada se a pessoa não escreveu a própria resposta."""
     normal = normalizar(pergunta)
     if _DOCUMENTO.search(normal):
-        orientacao = "A pessoa digita este campo. Não preencha nem guarde."
+        orientacao = "É cadastro ou documento: use `campos`. CPF e RG é a pessoa quem põe."
         return Achado("documento", orientacao=orientacao)
 
     melhor, semelhanca = None, 0.0

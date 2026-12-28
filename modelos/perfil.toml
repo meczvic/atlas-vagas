@@ -1,6 +1,7 @@
 # Seu perfil no Atlas Vagas. Este arquivo fica só na sua máquina.
 # Preencha entre as aspas. Listas usam vírgula: ["Python", "SQL"].
-# CPF, RG, senha e dados bancários NÃO entram aqui: você digita direto no site.
+# CPF, RG, endereço e nascimento NÃO entram aqui: guarde no cofre com o comando `cadastro`.
+# Senha e dados bancários não entram em lugar nenhum.
 versao = 1
 
 [pessoa]
@@ -46,6 +47,7 @@ descartar_abaixo_do_piso = false
 
 [envio]
 limite_por_dia = 10
+dominios_confiaveis = []             # sites de empresas que você conferiu: ["empresa.com.br"]
 
 [followup]
 dias = 7

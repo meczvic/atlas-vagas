@@ -1,6 +1,7 @@
 """Linha de comando usada pelo Claude (com --json) e pela pessoa (texto)."""
 
 import argparse
+import getpass
 import json
 import sys
 from dataclasses import asdict
@@ -10,6 +11,9 @@ from typing import Any
 
 from atlas_vagas import __version__ as versao
 from atlas_vagas import (
+    area_de_transferencia,
+    cadastro,
+    cofre,
     curriculo,
     followup,
     golpe,
@@ -26,7 +30,8 @@ from atlas_vagas import (
 
 ERROS = (
     perfil.PerfilInvalido, planilha.ErroPlanilha, pasta.PastaInsegura, respostas.BancoInvalido,
-    sites.SiteInvalido, vaga.VagaInvalida,
+    sites.SiteInvalido, vaga.VagaInvalida, cadastro.CadastroInvalido, cadastro.PaginaRecusada,
+    cofre.CofreInvalido,
 )  # fmt: skip
 
 
@@ -45,6 +50,9 @@ class App:
 
     def sites(self) -> list[sites.Site]:
         return sites.carregar(self.pasta / "sites")
+
+    def cofre(self) -> cofre.Cofre:
+        return cofre.Cofre(self.pasta / cofre.ARQUIVO)
 
     def dizer(self, dados: Any, texto: str) -> None:
         if self.args.json:
@@ -85,6 +93,7 @@ class App:
             "problemas": problemas,
             "respostas_prontas": prontas,
             "respostas_total": len(banco),
+            "cadastro": self.cofre().nomes(),
             "vagas_na_planilha": len(abas.linhas),
             "corte": p.corte,
             "limite_por_dia": p.limite_por_dia,
@@ -161,6 +170,7 @@ class App:
         return 0
 
     def pular(self) -> int:
+        _sem_documento(self.args.motivo)
         plan = self.planilha()
         feitas = [
             plan.marcar(i, planilha.PULADA, self.hoje, motivo=self.args.motivo)
@@ -185,6 +195,7 @@ class App:
         return 0
 
     def marcar(self) -> int:
+        _sem_documento(self.args.motivo)
         plan = self.planilha()
         linha = plan.marcar(
             self.args.id,
@@ -231,6 +242,83 @@ class App:
         pergunta, texto = str(dados.get("pergunta", "")), str(dados.get("texto", ""))
         respostas.adicionar(self.pasta / "respostas.toml", pergunta, texto)
         self.dizer({"guardada": pergunta}, f"Guardei a resposta para: {pergunta}")
+        return 0
+
+    # --- cadastro protegido ----------------------------------------------------------
+
+    def campos(self) -> int:
+        """Para o agente: valores de cadastro prontos para a página. Documento nunca sai aqui."""
+        linha, p = self.planilha().achar(self.args.id), self.perfil()
+        aprovada = linha["status"] in (planilha.APROVADA, planilha.PENDENTE)
+        if not aprovada or not linha["aprovada_em"]:
+            raise planilha.ErroPlanilha(f"Vaga {linha['id']} ainda não foi aprovada pela pessoa.")
+        host = cadastro.conferir_pagina(self.args.pagina, self.sites(), p.dominios_confiaveis)
+        do_perfil, guardado = _do_perfil(p), self.cofre()
+        pedidos = _ler_json(self.args.arquivo)
+        dados = cadastro.preencher(
+            pedidos,
+            lambda campo: do_perfil.get(campo) or guardado.ler(campo),
+            {**dict.fromkeys(guardado.nomes()), **do_perfil},
+        )
+        if self.args.conferir:
+            dados = cadastro.conferir(pedidos, dados)
+        texto = "\n".join(f"{x['rotulo']}: {x['situacao']}" for x in dados["campos"])
+        self.dizer({"site": host, **dados}, f"{host}\n{texto}\n{dados['motivo']}".strip())
+        return 0
+
+    def guardar_cadastro(self) -> int:
+        dados = _ler_json(self.args.arquivo)
+        if not isinstance(dados, dict) or not dados:
+            raise cadastro.CadastroInvalido('Use {"cep": "...", "bairro": "..."}.')
+        if any(c in cadastro.DOCUMENTOS for c in dados):
+            raise cadastro.CadastroInvalido("CPF e RG só a pessoa guarda, com `cadastro`.")
+        for campo, valor in dados.items():  # confere tudo antes de gravar qualquer um
+            cadastro.limpar(campo, str(valor))
+        guardado = self.cofre()
+        for campo, valor in dados.items():
+            guardado.guardar(campo, str(valor))
+        self.dizer({"guardados": list(dados)}, f"Guardei: {', '.join(dados)}")
+        return 0
+
+    def cadastro(self) -> int:
+        guardado = self.cofre()
+        if self.args.apagar:
+            guardado.apagar(self.args.apagar)
+            print(f"Apaguei: {cadastro.CAMPOS[self.args.apagar]}")
+            return 0
+        _exigir_pessoa()
+        print("Fica cifrado neste computador. O que você digita não aparece. Enter pula.\n")
+        ja, do_perfil = guardado.nomes(), _do_perfil(self.perfil())
+        for campo, nome in cadastro.CAMPOS.items():
+            if campo in do_perfil or (self.args.campo and campo != self.args.campo):
+                continue
+            while True:
+                valor = getpass.getpass(f"{nome}{' [já guardado]' if campo in ja else ''}: ")
+                if not valor.strip():
+                    break
+                try:
+                    guardado.guardar(campo, valor)
+                    break
+                except cadastro.CadastroInvalido as erro:
+                    print(f"  {erro}")
+        nomes = [cadastro.CAMPOS[c] for c in guardado.nomes()]
+        print(f"\nNo cofre: {', '.join(nomes) or 'nada ainda'}")
+        return 0
+
+    def copiar(self) -> int:
+        _exigir_pessoa()
+        confiaveis = self.perfil().dominios_confiaveis
+        host = cadastro.conferir_pagina(self.args.pagina, self.sites(), confiaveis, pessoa=True)
+        campo = self.args.campo
+        nome, guardado = cadastro.CAMPOS[campo], self.cofre()
+        valor = cadastro.formatar(
+            campo, guardado.ler(campo), tipo="number" if self.args.so_numeros else ""
+        )
+        print(f"Copiar seu {nome} para colar em {host}?")
+        if input("[s/N] ").strip().lower() != "s":
+            raise cadastro.CadastroInvalido("Nada foi copiado.")
+        print(f"Cole agora. Some da área de transferência em {area_de_transferencia.SEGUNDOS} s.")
+        area_de_transferencia.copiar_por(valor or "")
         return 0
 
     # --- acompanhamento -----------------------------------------------------------
@@ -292,6 +380,32 @@ class App:
         )
         self.dizer(dados, texto)
         return 0
+
+
+def _do_perfil(p: perfil.Perfil) -> dict[str, str]:
+    """O que o perfil.toml já tem não é pedido de novo no cofre."""
+    cidade, _, uf = p.cidade.rpartition(",")
+    bruto = {
+        "nome": p.nome, "email": p.email, "telefone": p.telefone,
+        "cidade": cidade or p.cidade, "estado": uf if cidade else "",
+    }  # fmt: skip
+    saida = {}
+    for campo, valor in bruto.items():
+        try:
+            saida[campo] = cadastro.limpar(campo, valor)
+        except cadastro.CadastroInvalido:
+            continue  # vazio ou escrito de outro jeito: conta como ausente
+    return saida
+
+
+def _exigir_pessoa() -> None:
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise cadastro.CadastroInvalido("Este comando é da pessoa, no terminal dela.")
+
+
+def _sem_documento(motivo: str) -> None:
+    if cadastro.tem_cpf(motivo):
+        raise planilha.ErroPlanilha("Tire o CPF do motivo: documento não entra na planilha.")
 
 
 def _linha(
@@ -420,6 +534,20 @@ def montar_parser() -> argparse.ArgumentParser:
     p.add_argument("--id", help="vaga, para trocar {empresa} e {cargo}")
     p = novo("guardar-resposta", App.guardar, "guarda uma resposta que a pessoa aprovou")
     p.add_argument("arquivo", help='JSON {"pergunta": "...", "texto": "..."}; - lê da entrada')
+    p = novo("campos", App.campos, "dá os dados de cadastro que a página pede, menos documento")
+    p.add_argument("arquivo", help='JSON [{"rotulo": "CEP", "obrigatorio": true}]; - lê da entrada')
+    p.add_argument("--id", required=True, help="vaga aprovada")
+    p.add_argument("--pagina", required=True, help="endereço que está aberto agora")
+    p.add_argument("--conferir", action="store_true", help='compara com o "valor" lido da tela')
+    p = novo("guardar-cadastro", App.guardar_cadastro, "guarda dados de cadastro, menos documento")
+    p.add_argument("arquivo", help='JSON {"cep": "...", "bairro": "..."}; - lê da entrada')
+    p = novo("cadastro", App.cadastro, "você guarda seus dados no cofre, inclusive CPF e RG")
+    p.add_argument("--campo", choices=list(cadastro.CAMPOS), help="só este")
+    p.add_argument("--apagar", choices=list(cadastro.CAMPOS), help="tira do cofre")
+    p = novo("copiar", App.copiar, "você copia CPF ou RG para colar no formulário")
+    p.add_argument("campo", choices=cadastro.DOCUMENTOS)
+    p.add_argument("--pagina", required=True, help="endereço do formulário")
+    p.add_argument("--so-numeros", action="store_true", help="sem ponto nem traço")
     p = novo("followup", App.followup, "mostra quem merece um lembrete")
     p.add_argument("--feito", metavar="ID", help="anota que a mensagem foi enviada")
     p = novo("relatorio", App.relatorio, "resumo da semana")

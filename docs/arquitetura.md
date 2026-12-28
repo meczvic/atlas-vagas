@@ -39,6 +39,9 @@ Em revisão → Aprovada → Pendente → Enviada → Em processo → Entrevista
 - **A política de envio vem do domínio do link**, não do nome que o Claude deu ao site. Página desconhecida é `pessoa`.
 - **O relatório não aponta um vencedor com menos de 5 candidaturas em dois grupos.** Abaixo disso é sorte.
 - **Texto de anúncio é tratado como hostil:** não vira fórmula na planilha, nem HTML no painel, nem ordem para o Claude.
+- **CPF e RG nunca saem para o agente.** `campos` devolve nome, endereço e afins, mas de documento só diz que existe. O número vai do cofre para a área de transferência quando a pessoa pede no terminal dela. Quem decide entregar um documento é quem é dono dele.
+- **O rótulo precisa bater inteiro.** "CPF do cônjuge", "nome da empresa" e "cidade/UF" ficam sem valor. Campo vazio se resolve; dado errado em formulário que não se edita, não.
+- **O cofre usa a proteção do Windows (DPAPI)**, para não trazer dependência nem inventar criptografia. Ele protege o arquivo, não a conta: um programa rodando como a pessoa consegue abrir.
 - **A pasta de dados não pode ficar dentro de um repositório Git.** O programa recusa.
 
 ## Usar o núcleo em outro projeto

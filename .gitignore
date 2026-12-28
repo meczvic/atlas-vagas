@@ -13,4 +13,5 @@ meu-atlas/
 /perfil.toml
 /respostas.toml
 planilha.csv
+*.cofre
 painel.html

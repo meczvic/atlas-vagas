@@ -40,6 +40,7 @@ O último comando procura dado pessoal. Crie um arquivo `.privado.txt` na raiz c
 ## O que não aceitamos
 
 - Um jeito de desligar a aprovação.
+- Entregar número de documento ao agente ou preenchê-lo sem a pessoa.
 - Resolver CAPTCHA, trocar de IP ou disfarçar a automação.
 - Criar conta, pagar ou aceitar termos pela pessoa.
 - Dependência externa ou acesso à internet em `atlas_vagas/`.

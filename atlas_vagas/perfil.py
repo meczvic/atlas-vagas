@@ -1,5 +1,6 @@
 """Lê o perfil.toml da pessoa e explica, em português, o que está faltando ou errado."""
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +23,10 @@ PESOS_PADRAO = {
     "cidade": 10,
     "salario": 10,
 }
+
+
+_DOMINIO = re.compile(r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}")
+_AMPLOS = {f"{x}.br" for x in ("com", "org", "net", "gov", "edu", "ind", "app", "dev", "tec")}
 
 
 class PerfilInvalido(ValueError):
@@ -58,6 +63,7 @@ class Perfil:
     descartar_fora_da_modalidade: bool = False
     descartar_abaixo_do_piso: bool = False
     limite_por_dia: int = 10
+    dominios_confiaveis: list[str] = field(default_factory=list)
     dias_followup: int = 7
     sites: list[str] = field(default_factory=list)
     curriculos: list[Curriculo] = field(default_factory=list)
@@ -149,6 +155,13 @@ def montar(dados: dict[str, Any]) -> Perfil:
     if len({c.nome for c in curriculos}) != len(curriculos):
         erros.append("há dois currículos com o mesmo nome")
 
+    confiaveis = [
+        d.lower() for d in _lista(secao["envio"], "dominios_confiaveis", erros, "[envio]")
+    ]
+    for dominio in confiaveis:
+        if not _DOMINIO.fullmatch(dominio) or dominio in _AMPLOS:
+            erros.append(f"[envio] dominios_confiaveis: {dominio!r} não é o domínio de uma empresa")
+
     perfil = Perfil(
         nome=_texto(pessoa, "nome"),
         email=_texto(pessoa, "email"),
@@ -170,6 +183,7 @@ def montar(dados: dict[str, Any]) -> Perfil:
         descartar_fora_da_modalidade=_sim_nao(filtros, "descartar_fora_da_modalidade", erros),
         descartar_abaixo_do_piso=_sim_nao(filtros, "descartar_abaixo_do_piso", erros),
         limite_por_dia=_inteiro(secao["envio"], "limite_por_dia", 10, erros),
+        dominios_confiaveis=confiaveis,
         dias_followup=_inteiro(secao["followup"], "dias", 7, erros),
         sites=_lista(busca, "sites", erros, "[busca]"),
         curriculos=curriculos,
