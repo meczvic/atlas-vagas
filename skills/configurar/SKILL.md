@@ -15,7 +15,7 @@ python "${CLAUDE_PLUGIN_ROOT}/atlas.py" checar --json
 
 ## Primeira vez
 
-1. Rode `iniciar`. Ele cria a pasta com os arquivos em branco e nunca sobrescreve nada. Se recusar por estar dentro de um repositório Git, escolha outra pasta com `--pasta`.
+1. Rode `iniciar`. Ele cria a pasta com os arquivos em branco, diz o endereço em `pasta` e nunca sobrescreve nada. Use esse endereço daqui em diante. Se recusar por estar dentro de um repositório Git, escolha outra pasta com `--pasta`.
 2. Avise, em uma ou duas frases: os arquivos ficam na máquina dela, mas o que você lê passa pelo Claude; e alguns sites limitam contas que usam automação, então o uso é por conta dela.
 3. Peça o currículo. Extraia dele nome, contato, cidade, experiências e habilidades.
 4. Pergunte só o que o currículo não diz, no máximo três perguntas por vez, nesta ordem:
@@ -24,7 +24,7 @@ python "${CLAUDE_PLUGIN_ROOT}/atlas.py" checar --json
    - pretensão mínima, separando CLT e PJ se ela aceitar os dois;
    - o que faz uma vaga ser descartada.
 5. Mostre o resumo e só grave o `perfil.toml` depois do "pode salvar".
-6. Copie os currículos para `~/meu-atlas/curriculos`, com um bloco `[[curriculos]]` por versão.
+6. Copie os currículos para `curriculos`, dentro da `pasta`, com um bloco `[[curriculos]]` por versão. Copie o arquivo **sem mudar nada**: é ele que vai para as empresas. Se tiver CPF, erro ou texto estranho, avise e peça uma versão corrigida.
 7. Rode `checar`. Repita até dizer que está tudo certo.
 8. Ofereça preencher três respostas do `respostas.toml`: motivação, "fale sobre você" e motivo da saída. Pergunte, escreva com as palavras dela e mostre antes de salvar.
 

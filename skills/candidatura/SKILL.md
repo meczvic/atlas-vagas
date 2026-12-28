@@ -25,7 +25,7 @@ Use `python3` se `python` não existir. Código de saída 2 traz `{"erro": "..."
 
 ## 1. Preparar
 
-Rode `checar`. Se faltar algo importante, siga a skill `configurar`. Rode `sites --termo "CARGO"` para ver os links de busca e quem envia em cada site, e leia o `guia` de cada site que for usar.
+Rode `checar`. O campo `pasta` diz onde estão os dados dela; o padrão é `~/meu-atlas`, mas use sempre o que vier ali. Se faltar algo importante, siga a skill `configurar`. Rode `sites --termo "CARGO"` para ver os links de busca e quem envia em cada site, e leia o `guia` de cada site que for usar.
 
 | `envio` | O que você faz |
 |---|---|
@@ -42,7 +42,7 @@ Rode `checar`. Se faltar algo importante, siga a skill `configurar`. Rode `sites
 
 ## 3. Avaliar
 
-Salve as vagas em `~/meu-atlas/vagas/AAAA-MM-DD.json` (UTF-8) e rode `avaliar ARQUIVO --registrar --json`.
+Salve as vagas em `vagas/AAAA-MM-DD.json`, dentro da `pasta` dela (UTF-8) e rode `avaliar ARQUIVO --registrar --json`.
 
 ```json
 [{
