@@ -36,3 +36,4 @@ files = ["atlas_vagas", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
