@@ -17,7 +17,8 @@ conferido_em = 2026-12-28
 
 ## Ler
 - O nível da vaga aparece no topo. Use-o no lugar do que o título sugere.
-- "Empresa confidencial" é comum aqui e já entra no alerta como sinal fraco.
+- Muitos cartões dizem "Confidencial" e o texto revela a consultoria. Use o nome dela.
+- Sem nenhuma pista da empresa, a vaga já entra no alerta como sinal fraco.
 
 ## Candidatar
 1. A pessoa entra na conta dela.

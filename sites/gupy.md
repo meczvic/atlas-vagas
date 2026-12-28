@@ -16,10 +16,13 @@ Usada por milhares de empresas. O portal junta as vagas de todas elas, e cada em
 ## Buscar
 - A busca abre sem login. Para remotas, acrescente `&workplaceTypes[]=remote` ao link.
 - Cada cartão mostra empresa, cidade, modalidade e data de publicação.
+- A lista mistura anúncios antigos, às vezes de anos atrás. Olhe a data de publicação e o prazo de inscrição.
 - Vaga "Banco de Talentos" não é vaga aberta. Só siga se a pessoa quiser.
 
 ## Ler
 - O anúncio separa responsabilidades, requisitos e informações adicionais. Leia as três partes: benefícios e modelo de contrato costumam estar na última.
+- O selo "Remoto" do topo às vezes contradiz o texto. Vale o que o texto explica; na dúvida, deixe em branco.
+- As etapas no fim da página mostram se há testes.
 - Guarde o link da empresa (`empresa.gupy.io/jobs/...` ou `/job/...`), não o da busca.
 
 ## Candidatar

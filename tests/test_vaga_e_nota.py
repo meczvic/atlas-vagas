@@ -91,7 +91,7 @@ def test_senioridade_vem_do_titulo():
         {"titulo": " "},
         {"titulo": "x", "salrio": 1},
         {"titulo": "x", "requisitos": 3},
-        {"titulo": "x", "salario_max": "a combinar"},
+        {"titulo": "x", "salario_max": True},
         {"titulo": "x", "empresa_tem_site": "não"},
     ],
 )
@@ -122,7 +122,7 @@ def test_vaga_sem_informacao_fica_no_meio_e_com_confianca_baixa(perfil):
 
 def test_lacuna_e_dita_e_nao_disfarcada(perfil):
     r = avaliar(vaga(requisitos=["Python", "Java", "Docker"], desejaveis=["SQL"]), perfil)
-    assert r.lacunas == ["Java", "Docker"]
+    assert r.lacunas == ["Java", "Docker (aprendendo)"]
     assert fator(r, "habilidades").valor == pytest.approx(0.8 * 0.5 + 0.2)
 
 
@@ -197,3 +197,21 @@ def test_explicacoes_em_portugues_correto(perfil):
     r = avaliar(vaga(senioridade="especialista", requisitos=["Python"]), perfil)
     assert "2 níveis" in fator(r, "senioridade").explicacao
     assert fator(r, "habilidades").explicacao == "Atende 1 de 1 obrigatórios."
+
+
+@pytest.mark.parametrize("texto", ["a combinar", "Não especificado", "Faixa salarial a combinar"])
+def test_salario_sem_numero_e_dado_ausente(texto):
+    assert ler_valor(texto) is None
+
+
+def test_link_da_gupy_ignora_de_onde_a_pessoa_veio():
+    # O endereço traz {"jobId":123,"source":"..."} codificado; só o número identifica a vaga.
+    portal = "https://exemplo.gupy.io/job/eyJqb2JJZCI6MTIzLCJzb3VyY2UiOiJndXB5X3BvcnRhbCJ9"
+    outro = "https://exemplo.gupy.io/job/eyJqb2JJZCI6MTIzLCJzb3VyY2UiOiJvdXRybyJ9?jobBoardSource=x"
+    assert link_limpo(portal) == link_limpo(outro) == link_limpo("https://exemplo.gupy.io/jobs/123")
+    assert link_limpo("https://exemplo.gupy.io/job/nao-e-codigo").endswith("/job/nao-e-codigo")
+
+
+def test_lacunas_separadas_e_com_o_que_esta_aprendendo(perfil):
+    r = avaliar(vaga(requisitos=["Redes: VPN, DNS", "Docker"]), perfil)
+    assert "Falta: Redes: VPN, DNS; Docker (aprendendo)." in fator(r, "habilidades").explicacao

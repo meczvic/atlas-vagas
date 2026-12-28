@@ -14,7 +14,8 @@ conferido_em = 2026-12-28
 Só vagas de tecnologia. Busque por ferramenta (`python`, `react`), não por cargo.
 
 ## Buscar
-- A lista mostra faixa salarial, contrato, nível e modalidade em quase todos os anúncios.
+- A lista mostra contrato, nível e modalidade. O salário fica na página da vaga e muitas vezes é "Não especificado".
+- "VAGA EXTERNA" leva a outro site: confira o endereço, a regra de envio passa a ser a dele.
 - Vagas vencidas continuam na lista com a marca "Vencida". Ignore-as.
 
 ## Candidatar

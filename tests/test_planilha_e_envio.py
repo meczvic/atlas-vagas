@@ -127,3 +127,12 @@ def test_planilha_mostra_palavras_acentuadas(atlas):
     assert (linha["modalidade"], linha["contrato"]) == ("híbrido", "CLT")
     assert "confirmar salário" in linha["falta"]
     assert linha["alerta"].startswith("atenção: ")
+
+
+def test_empresas_ocultas_nao_viram_a_mesma_vaga(atlas):
+    for i in (1, 2):
+        nova = atlas.vaga(empresa="Confidencial", link=f"https://www.vagas.com.br/vagas/v{i}/dev")
+        assert nova["id"] == str(i) and not nova["repetida"]
+    assert atlas.vaga(empresa="Confidencial", link="https://www.vagas.com.br/vagas/v2/dev")[
+        "repetida"
+    ]

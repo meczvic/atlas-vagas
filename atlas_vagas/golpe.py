@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 from atlas_vagas.texto import normalizar
-from atlas_vagas.vaga import Vaga
+from atlas_vagas.vaga import Vaga, empresa_oculta
 
 _EMAIL_GRATIS = (
     "gmail", "hotmail", "outlook", "yahoo", "live", "icloud", "bol", "uol", "terra", "ig", "proton",
@@ -91,7 +91,7 @@ def verificar(vaga: Vaga) -> Verificacao:
 
     if vaga.empresa_tem_site is False:
         marcar(2, "empresa sem site")
-    if not vaga.empresa or normalizar(vaga.empresa) in {"confidencial", "empresa confidencial"}:
+    if empresa_oculta(vaga.empresa):
         marcar(1, "empresa não identificada")
 
     dominio = (urlsplit(vaga.link).hostname or "").removeprefix("www.")

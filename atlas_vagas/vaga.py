@@ -1,5 +1,7 @@
 """A vaga como o agente a leu. Entrada: JSON; o que faltar é inferido só quando é seguro."""
 
+import base64
+import json
 import re
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any
@@ -125,7 +127,7 @@ class Vaga:
 
 
 def ler_valor(valor: Any) -> float | None:
-    """Aceita 3500, "3500", "R$ 3.500,00" e "3,5 mil"."""
+    """Aceita 3500, "3500", "R$ 3.500,00" e "3,5 mil". Sem número ("a combinar") é ausente."""
     if valor is None or valor == "":
         return None
     if isinstance(valor, bool):
@@ -136,7 +138,7 @@ def ler_valor(valor: Any) -> float | None:
     mil = bool(re.search(r"\d\s*(mil|k)\b", texto))
     achado = re.search(r"\d[\d.,]*", texto)
     if not achado:
-        raise VagaInvalida(f"Não entendi o salário: {valor!r}.")
+        return None
     numero = achado.group().rstrip(".,")
     if "," in numero:
         numero = numero.replace(".", "").replace(",", ".")
@@ -152,7 +154,29 @@ def link_limpo(link: str) -> str:
         return (link or "").strip()
     consulta = urlencode([(k, v) for k, v in parse_qsl(partes.query) if not _RASTREIO.match(k)])
     dominio = partes.netloc.lower().removeprefix("www.")
-    return urlunsplit((partes.scheme.lower(), dominio, partes.path.rstrip("/"), consulta, ""))
+    caminho = partes.path.rstrip("/")
+    if dominio.endswith(".gupy.io"):
+        caminho = _caminho_gupy(caminho)
+    return urlunsplit((partes.scheme.lower(), dominio, caminho, consulta, ""))
+
+
+def _caminho_gupy(caminho: str) -> str:
+    """`/job/<base64>` guarda o número da vaga e a origem do clique; só o número importa."""
+    achado = re.fullmatch(r"/jobs?/([\w+=-]+)", caminho)
+    if not achado:
+        return caminho
+    codigo = achado.group(1)
+    if codigo.isdigit():
+        return f"/job/{codigo}"
+    try:
+        dados = json.loads(base64.urlsafe_b64decode(codigo + "=" * (-len(codigo) % 4)))
+        return f"/job/{int(dados['jobId'])}"
+    except (ValueError, KeyError, TypeError):
+        return caminho
+
+
+def empresa_oculta(nome: str) -> bool:
+    return normalizar(nome) in {"", "confidencial", "empresa confidencial", "nao informado"}
 
 
 def chave(empresa: str, titulo: str, local: str) -> str:

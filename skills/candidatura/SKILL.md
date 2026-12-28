@@ -63,8 +63,9 @@ Salve as vagas em `~/meu-atlas/vagas/AAAA-MM-DD.json` (UTF-8) e rode `avaliar AR
 }]
 ```
 
-- **Não informado fica de fora.** Nunca estime salário ou modalidade.
-- `requisitos`: um item técnico por linha, só o obrigatório. "Boa comunicação" não entra.
+- **Não informado fica de fora.** Nunca estime salário ou modalidade. Se o anúncio se contradiz ("Remoto" no topo, "híbrido" no texto), deixe o campo vazio e conte a contradição.
+- `requisitos`: um item técnico por linha, só o obrigatório. "Boa comunicação" não entra. "Docker e AWS" são dois itens; "Django ou FastAPI" é um só.
+- `empresa`: se o cartão diz "Confidencial" mas o texto se apresenta como uma consultoria, use o nome dela e diga que o cliente não foi revelado.
 - `eliminatorios_nao_atendidos`: só o que o anúncio exige sem exceção e ela não tem, como CNH, diploma ou idioma fluente.
 - `empresa_tem_site`: `true` ou `false` só se você verificou.
 - `contato_email`: o endereço de quem recruta, se aparecer.
@@ -79,6 +80,8 @@ Mostre a fila (`lista --status "em revisão"`) da maior nota para a menor:
 
 - Alerta de golpe vem **antes** da vaga, com o motivo. Suspeita só segue se ela disser que conferiu.
 - Confiança baixa: diga o que falta confirmar.
+- Vaga exclusiva ou afirmativa (PcD, mulheres, pessoas negras e outras): avise na primeira linha, mesmo que a nota seja boa. Não pergunte nem deduza a condição dela; ela diz se a vaga serve.
+- Mostre também escala (12x36, plantão, turno) e testes que apareçam nas etapas.
 - Termine com uma pergunta: "Quais números eu mando?"
 
 Depois rode `aprovar 12 15` e `pular 13 --motivo "..."`.

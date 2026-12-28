@@ -65,14 +65,18 @@ def _habilidades(vaga: Vaga, perfil: Perfil, lacunas: list[str]) -> Fator:
     if vaga.requisitos or vaga.desejaveis:
         obrigatorios = [_atende(r, perfil) for r in vaga.requisitos]
         desejaveis = [_atende(r, perfil) for r in vaga.desejaveis]
-        lacunas += [r for r, v in zip(vaga.requisitos, obrigatorios, strict=True) if v < 1]
+        lacunas += [
+            f"{r} (aprendendo)" if v else r
+            for r, v in zip(vaga.requisitos, obrigatorios, strict=True)
+            if v < 1
+        ]
         partes = [(0.8, obrigatorios), (0.2, desejaveis)]
         usadas = [(p, sum(v) / len(v)) for p, v in partes if v]
         valor = sum(p * media for p, media in usadas) / sum(p for p, _ in usadas)
         grupos = [(obrigatorios, "obrigatórios"), (desejaveis, "desejáveis")]
         texto = f"Atende {' e '.join(f'{_conta(v)} {nome}' for v, nome in grupos if v)}."
         if lacunas:
-            texto += f" Falta: {', '.join(lacunas)}."
+            texto += f" Falta: {'; '.join(lacunas)}."
         return Fator("habilidades", peso, valor, texto)
 
     anuncio = f"{vaga.titulo} {vaga.descricao}"

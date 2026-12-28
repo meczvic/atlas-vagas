@@ -14,7 +14,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from atlas_vagas.texto import normalizar
-from atlas_vagas.vaga import chave, link_limpo
+from atlas_vagas.vaga import chave, empresa_oculta, link_limpo
 
 REVISAO, APROVADA, PENDENTE, ENVIADA = "Em revisão", "Aprovada", "Pendente", "Enviada"
 PROCESSO, ENTREVISTA, PROPOSTA = "Em processo", "Entrevista", "Proposta"
@@ -101,10 +101,12 @@ class Planilha:
     def duplicada(self, *, link: str, empresa: str, titulo: str, local: str) -> Linha | None:
         limpo = link_limpo(link)
         alvo = chave(empresa, titulo, local)
+        # Várias empresas "Confidencial" anunciam o mesmo cargo: aí só o link identifica.
+        comparavel = not empresa_oculta(empresa)
         for linha in self.linhas:
             if limpo and link_limpo(linha["link"]) == limpo:
                 return linha
-            if empresa and chave(linha["empresa"], linha["cargo"], linha["local"]) == alvo:
+            if comparavel and chave(linha["empresa"], linha["cargo"], linha["local"]) == alvo:
                 return linha
         return None
 
