@@ -381,6 +381,8 @@ def _situacao(
     if rotulo.tipo == "documento":
         if rotulo.campo in guardados:
             como = f"A pessoa cola com `copiar {rotulo.campo}` no terminal dela."
+        elif rotulo.campo:
+            como = "A pessoa digita este campo, ou guarda uma vez com `cadastro` e depois só cola."
         else:
             como = "A pessoa digita este campo."
         return {"situacao": "documento", "orientacao": como}

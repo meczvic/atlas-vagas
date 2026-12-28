@@ -246,6 +246,12 @@ def test_documento_nunca_sai_para_o_agente(guardado):
     assert CPF not in texto and CPF_COM_PONTOS not in texto and RG not in texto
 
 
+def test_documento_ainda_nao_guardado_ensina_o_cofre(guardado):
+    cofre.Cofre(guardado.pasta / cofre.ARQUIVO).apagar("cpf")
+    campos = pedir(guardado, [{"rotulo": "CPF"}, {"rotulo": "CNH"}])[1]["campos"]
+    assert "`cadastro`" in campos[0]["orientacao"] and "`" not in campos[1]["orientacao"]
+
+
 def test_o_que_falta_vira_pendencia_e_nao_invencao(guardado):
     codigo, saida = pedir(
         guardado,
