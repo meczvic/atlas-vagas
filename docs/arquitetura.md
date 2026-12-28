@@ -35,6 +35,7 @@ Em revisão → Aprovada → Pendente → Enviada → Em processo → Entrevista
 ## Decisões
 
 - **Dado ausente vale metade do fator** e reduz a confiança. A vaga não ganha nem perde pelo que o anúncio esqueceu de dizer.
+- **Quem não atende metade do obrigatório não passa de 5,0**, mesmo com cargo, cidade e salário certos. Sem esse teto, vagas com 2 de 5 requisitos entravam na fila.
 - **A política de envio vem do domínio do link**, não do nome que o Claude deu ao site. Página desconhecida é `pessoa`.
 - **O relatório não aponta um vencedor com menos de 5 candidaturas em dois grupos.** Abaixo disso é sorte.
 - **Texto de anúncio é tratado como hostil:** não vira fórmula na planilha, nem HTML no painel, nem ordem para o Claude.

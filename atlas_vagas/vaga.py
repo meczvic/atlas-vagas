@@ -49,6 +49,8 @@ _TAREFA = re.compile(
     r"\b(acesso|suporte|atendimento|assistencia|conexao|manutencao|treinamento|monitoramento)s?"
     r"( tecnic[oa])? (remot[oa]|presencial|presenciais)s?( e (remot[oa]|presencial))?\b"
 )
+# "Auxílio home office" é benefício: não diz onde se trabalha.
+_BENEFICIO = re.compile(r"\b(auxilio|ajuda de custo|kit|verba)( (de|para|do))? home ?office\b")
 _RASTREIO = re.compile(
     r"^(utm_.*|gclid|fbclid|ref|source|src|jobboardsource|origin|from|trk)$", re.IGNORECASE
 )
@@ -113,7 +115,7 @@ class Vaga:
 
     def _completar(self) -> None:
         # No título, "Suporte Remoto" fala da vaga; na descrição, fala da tarefa.
-        descricao = _TAREFA.sub(" ", normalizar(self.descricao))
+        descricao = _BENEFICIO.sub(" ", _TAREFA.sub(" ", normalizar(self.descricao)))
         tudo = f"{self.titulo}. {self.local}. {descricao}"
         self.modalidade = _canonico(self.modalidade, _MODALIDADE) or _unico(tudo, _MODALIDADE)
         # O título manda: a descrição costuma citar outros níveis ("apoiar juniores").

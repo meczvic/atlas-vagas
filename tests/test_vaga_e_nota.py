@@ -69,6 +69,8 @@ def test_link_e_chave_reconhecem_a_mesma_vaga():
         ("Prestar suporte remoto e presencial aos clientes", ""),
         ("Fazer acesso remoto. Vaga presencial.", "presencial"),
         ("Remoto ou híbrido", ""),
+        ("Benefícios: auxílio home office de R$ 190", ""),
+        ("Ajuda de custo para home office. Vaga presencial.", "presencial"),
     ],
 )
 def test_modalidade_so_quando_e_segura(descricao, modalidade):
@@ -124,6 +126,17 @@ def test_lacuna_e_dita_e_nao_disfarcada(perfil):
     r = avaliar(vaga(requisitos=["Python", "Java", "Docker"], desejaveis=["SQL"]), perfil)
     assert r.lacunas == ["Java", "Docker (aprendendo)"]
     assert fator(r, "habilidades").valor == pytest.approx(0.8 * 0.5 + 0.2)
+
+
+def test_quem_nao_tem_metade_do_obrigatorio_nao_passa_do_corte(perfil):
+    dados = {"modalidade": "remoto", "senioridade": "pleno", "contrato": "clt", "salario_max": 4000}
+    falta_muito = avaliar(vaga(**dados, requisitos=["Windows", "SAP", "ABAP"]), perfil)
+    assert falta_muito.nota == 5.0
+    assert falta_muito.decisao == "abaixo do corte"
+    assert "Nota limitada a 5,0" in fator(falta_muito, "habilidades").explicacao
+
+    metade = avaliar(vaga(**dados, requisitos=["Windows", "SAP"]), perfil)
+    assert metade.nota > 5.0
 
 
 def test_perfil_grande_nao_e_punido(perfil):

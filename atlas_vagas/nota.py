@@ -11,6 +11,7 @@ from atlas_vagas.texto import contem, normalizar, raizes
 from atlas_vagas.vaga import SENIORIDADES, Vaga, rotulo
 
 BASTAM = 5  # sem lista de requisitos, 5 habilidades citadas já dão o máximo
+TETO_SEM_METADE = 5.0  # nota máxima de quem não atende metade do obrigatório
 _FEMININO = {"remoto": "remota", "hibrido": "híbrida"}
 _NIVEIS = raizes("junior pleno senior jr pl sr estagio estagiario trainee especialista i ii iii")
 
@@ -46,6 +47,10 @@ def avaliar(vaga: Vaga, perfil: Perfil) -> Resultado:
     total = sum(f.peso for f in fatores)
     soma = sum(f.peso * (0.5 if f.valor is None else f.valor) for f in fatores)
     nota = round(10 * soma / total, 1)
+    if _falta_mais_da_metade(vaga, perfil) and nota > TETO_SEM_METADE:
+        # Cargo, cidade e modalidade certos não compensam: a triagem elimina antes.
+        nota = TETO_SEM_METADE
+        fatores[0].explicacao += " Nota limitada a 5,0: falta mais da metade do obrigatório."
     informado = sum(f.peso for f in fatores if f.valor is not None) / total
     confianca = "alta" if informado >= 0.75 else "media" if informado >= 0.5 else "baixa"
 
@@ -92,6 +97,12 @@ def _habilidades(vaga: Vaga, perfil: Perfil, lacunas: list[str]) -> Fator:
         else "O anúncio não cita nenhuma habilidade sua."
     )
     return Fator("habilidades", peso, valor, texto)
+
+
+def _falta_mais_da_metade(vaga: Vaga, perfil: Perfil) -> bool:
+    if not vaga.requisitos or not (perfil.tenho or perfil.aprendendo):
+        return False
+    return sum(_atende(r, perfil) for r in vaga.requisitos) < len(vaga.requisitos) / 2
 
 
 def _atende(requisito: str, perfil: Perfil) -> float:
