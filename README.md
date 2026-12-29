@@ -4,6 +4,8 @@ Um agente que procura vagas para você, diz quanto cada uma combina com o seu pe
 
 Ele roda na sua máquina, dentro do [Claude Code](https://code.claude.com/docs/pt/overview). Seu currículo e seu histórico ficam em uma pasta sua, não em um servidor nosso.
 
+**Prefere usar sem instalar?** Estou preparando uma versão do Atlas na web, com IA incluída e painel de candidaturas. Entre na lista de espera: https://atlas-lista-espera.vercel.app/?origem=github
+
 ![Painel com o funil de candidaturas e as vagas que esperam decisão, com dados fictícios](docs/painel.png)
 
 ## O que ele faz
